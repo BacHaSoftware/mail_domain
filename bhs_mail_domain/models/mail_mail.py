@@ -10,8 +10,9 @@ class ResConfigSettings(models.TransientModel):
     @api.model
     def get_values(self):
         res = super(ResConfigSettings, self).get_values()
-        sever_email_replace = self.env['ir.config_parameter'].sudo().get_param('sever_email_replace') or False
-        email_domains = self.env['ir.config_parameter'].sudo().get_param('email_domains') or False
+        params = self.env['ir.config_parameter'].sudo()
+        sever_email_replace = params.get_str('sever_email_replace') or False
+        email_domains = params.get_str('email_domains') or False
         res.update({
             'sever_email_replace': sever_email_replace,
             'email_domains': email_domains,
@@ -21,15 +22,17 @@ class ResConfigSettings(models.TransientModel):
 
     def set_values(self):
         super(ResConfigSettings, self).set_values()
-        self.env['ir.config_parameter'].sudo().set_param("sever_email_replace", self.sever_email_replace)
-        self.env['ir.config_parameter'].sudo().set_param("email_domains", self.email_domains)
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_str("sever_email_replace", self.sever_email_replace or None)
+        params.set_str("email_domains", self.email_domains or None)
 
 class MailMail(models.Model):
     _inherit = 'mail.mail'
 
     def send(self, auto_commit=False, raise_exception=False, post_send_callback=None):
-        sever_email_replace = self.env['ir.config_parameter'].sudo().get_param('sever_email_replace')
-        email_domains = self.env['ir.config_parameter'].sudo().get_param('email_domains')
+        params = self.env['ir.config_parameter'].sudo()
+        sever_email_replace = params.get_str('sever_email_replace')
+        email_domains = params.get_str('email_domains')
         for rec in self:
             if rec.email_from and email_domains:
                 if ',' in email_domains:
