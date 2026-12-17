@@ -51,3 +51,18 @@ class TestMailDomain(TransactionCase):
         self.assertEqual(mails[0].reply_to, allowed_reply_to)
         self.assertEqual(mails[1].email_from, 'noreply@example.com')
         self.assertEqual(mails[1].reply_to, 'employee@external.net')
+
+    def test_lookalike_domain_does_not_bypass_sender_replacement(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_str('sever_email_replace', 'noreply@example.com')
+        params.set_str('email_domains', 'example.com, trusted.org')
+        mail = self.env['mail.mail'].create({
+            'email_from': 'Someone <employee@notexample.com>',
+            'email_to': 'recipient@example.net',
+            'subject': 'Lookalike domain',
+            'body_html': '<p>Test</p>',
+        })
+        with patch.object(type(mail), '_split_by_mail_configuration', return_value=[]):
+            mail.send()
+        self.assertEqual(mail.email_from, 'noreply@example.com')
+        self.assertEqual(mail.reply_to, 'Someone <employee@notexample.com>')

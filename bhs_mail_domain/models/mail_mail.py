@@ -1,3 +1,5 @@
+from email.utils import parseaddr
+
 from odoo import models, fields, api
 
 class ResConfigSettings(models.TransientModel):
@@ -35,12 +37,11 @@ class MailMail(models.Model):
         email_domains = params.get_str('email_domains')
         for rec in self:
             if rec.email_from and email_domains:
-                if ',' in email_domains:
-                    email_domain_lst = email_domains.split(',')
-                else:
-                    email_domain_lst = email_domains.split()
-                # email_domain_from = rec.email_from.split('@')[1]
-                domain_is_in_email = any([domain.strip() in rec.email_from for domain in email_domain_lst])
+                email_domain_lst = {domain.strip().lower() for domain in email_domains.replace(',', ' ').split()
+                                    if domain.strip()}
+                sender = parseaddr(rec.email_from)[1]
+                sender_domain = sender.rsplit('@', 1)[-1].lower() if '@' in sender else ''
+                domain_is_in_email = sender_domain in email_domain_lst
                 if not domain_is_in_email:
                     if not rec.reply_to:
                         rec.reply_to = rec.email_from

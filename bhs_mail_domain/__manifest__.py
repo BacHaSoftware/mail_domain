@@ -1,7 +1,7 @@
 # -*- encoding: utf-8 -*-
 {
     'name': "Email Sender Control",
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'summary': 'BHS Mail',
     'category': 'Mail',
     'description': """Email Sender Control""",
