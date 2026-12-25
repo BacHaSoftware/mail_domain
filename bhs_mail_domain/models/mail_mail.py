@@ -35,10 +35,19 @@ class MailMail(models.Model):
         params = self.env['ir.config_parameter'].sudo()
         sever_email_replace = params.get_str('sever_email_replace')
         email_domains = params.get_str('email_domains')
-        for rec in self:
-            if rec.email_from and email_domains:
-                email_domain_lst = {domain.strip().lower() for domain in email_domains.replace(',', ' ').split()
-                                    if domain.strip()}
+        if not (sever_email_replace and email_domains):
+            # nothing to replace: core alone, before any read of the mails. A value of the message left in cache would
+            # hide the access check core relies on, and core would deliver a mail it then fails to mark as sent.
+            return super().send(auto_commit, raise_exception, post_send_callback)
+        # The sender, and the message_id core writes after the delivery, belong to the mail.message, writable only by its
+        # author or through its document. Whoever may write the outgoing mail sends it like the mail queue does: sudo for
+        # the whole send, else core delivers the mail, fails on message_id and a retry delivers it again.
+        self.check_access('write')
+        mails = self.sudo()
+        email_domain_lst = {domain.strip().lower() for domain in email_domains.replace(',', ' ').split()
+                            if domain.strip()}
+        for rec in mails:
+            if rec.email_from:
                 sender = parseaddr(rec.email_from)[1]
                 sender_domain = sender.rsplit('@', 1)[-1].lower() if '@' in sender else ''
                 domain_is_in_email = sender_domain in email_domain_lst
@@ -46,4 +55,4 @@ class MailMail(models.Model):
                     if not rec.reply_to:
                         rec.reply_to = rec.email_from
                     rec.email_from = sever_email_replace
-        return super(MailMail, self).send(auto_commit, raise_exception, post_send_callback)
+        return super(MailMail, mails).send(auto_commit, raise_exception, post_send_callback)
