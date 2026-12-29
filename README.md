@@ -44,16 +44,16 @@
 
 <div align="left">
   <a href="https://github.com/BacHaSoftware/mail_domain">
-    <img src="/bhs_mail_domain/static/description/imgs/screen/settings.png" alt="Setting">
+    <img src="/bhs_mail_domain/static/description/imgs/screen/crop_1.png" alt="Setting">
   </a>
 <div align="center">General Settings</div> 
 </div>
 
 <div align="left">
   <a href="https://github.com/BacHaSoftware/mail_domain">
-    <img src="/bhs_mail_domain/static/description/imgs/screen/email.png" alt="Setting">
+    <img src="/bhs_mail_domain/static/description/imgs/screen/crop_2.png" alt="Setting">
   </a>
-<div align="center">Receive Notification Via Slack</div> 
+<div align="center">Sender replaced with the configured email</div> 
 </div>
 
 #### Key Features:
